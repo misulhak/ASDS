@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: asds  # 1. 앱 이름 변경
+
+  datasource:
+    # 2. DB 이름을 asds로 변경 (MySQL에서 CREATE DATABASE asds; 를 먼저 해주세요!)
+    url: jdbc:mysql://127.0.0.1:3306/asds?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 1234
+
+  jpa:
+    hibernate:
+      ddl-auto: update # 테이블 자동 생성/업데이트
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect # 최신 버전 권장
+
+  # Java 21의 핵심 기능: 가상 스레드 활성화 (성능 향상!)
+  threads:
+    virtual:
+      enabled: true
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope: email, profile
+
+# JWT 설정
+jwt:
+  # 3. 비밀키 식별자 변경 (256비트 이상 권장)
+  secret: ${JWT_SECRET:asds-magic-storybook-secret-key-for-jwt-at-least-256bits}
+  access-expiration: 3600000     # 1시간으로 약간 늘림 (개발 편의성)
+  refresh-expiration: 604800000  # 7일 (ms)
+
+# Cloudinary (동화 이미지 저장소)
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+
+# LangChain4j + OpenAI (동화 생성 AI)
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: ${OPENAI_API_KEY}
+      model-name: gpt-4o
+      max-tokens: 2000 # 동화 내용을 위해 조금 더 여유 있게 설정
+      log-requests: true
+      log-responses: true
+
+server:
+  port: 8080
