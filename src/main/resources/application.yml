@@ -1,9 +1,8 @@
 spring:
   application:
-    name: asds  # 1. 앱 이름 변경
+    name: asds
 
   datasource:
-    # 2. DB 이름을 asds로 변경 (MySQL에서 CREATE DATABASE asds; 를 먼저 해주세요!)
     url: jdbc:mysql://127.0.0.1:3306/asds?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
@@ -32,10 +31,44 @@ spring:
             client-secret: ${GOOGLE_CLIENT_SECRET:}
             scope: email, profile
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+          kakao:
+            # 팀원들에게 각자 카카오 디벨로퍼에서 받은 REST API 키를 넣으라고 안내하세요.
+            client-id: ${KAKAO_CLIENT_ID:YOUR_REST_API_KEY_HERE}
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            redirect-uri: "http://localhost:8080/login/oauth2/code/kakao"
+            client-name: Kakao
+            scope:
+              - profile_nickname
+              - account_email
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
+
 # JWT 설정
 jwt:
   # 3. 비밀키 식별자 변경 (256비트 이상 권장)
-  secret: ${JWT_SECRET:asds-magic-storybook-secret-key-for-jwt-at-least-256bits}
+  secret: ${JWT_SECRET_KEY}
   access-expiration: 3600000     # 1시간으로 약간 늘림 (개발 편의성)
   refresh-expiration: 604800000  # 7일 (ms)
 
@@ -44,6 +77,38 @@ cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:}
   api-key: ${CLOUDINARY_API_KEY:}
   api-secret: ${CLOUDINARY_API_SECRET:}
+
+# OpenAI
+openai:
+  api-key: ${OPENAI_API_KEY:}
+
+# Kakao OAuth
+kakao:
+  client-id: ${KAKAO_CLIENT_ID:}
+  redirect-uri: ${KAKAO_REDIRECT_URI:http://localhost:8080/api/auth/kakao/callback}
+
+# KakaoPay (결제)
+kakaopay:
+  secret-key: ${KAKAOPAY_SECRET_KEY:}
+  cid: ${KAKAOPAY_CID:TC0ONETIME}
+
+# TossPay (결제)
+tosspay:
+  secret-key: ${TOSS_SECRET_KEY:}
+
+# Portone (결제)
+portone:
+  api-key: ${PORTONE_API_KEY:}
+  api-secret: ${PORTONE_API_SECRET:}
+
+# Resend (이메일 발송)
+resend:
+  api-key: ${RESEND_API_KEY:}
+  from: ${RESEND_FROM:noreply@yourdomain.com}
+
+# 앱 설정
+app:
+  base-url: ${APP_BASE_URL:http://localhost:5173}
 
 # LangChain4j + OpenAI (동화 생성 AI)
 langchain4j:
